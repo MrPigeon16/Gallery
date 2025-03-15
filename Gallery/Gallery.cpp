@@ -2,13 +2,29 @@
 #include <string>
 #include "MemoryAccess.h"
 #include "AlbumManager.h"
+#include <ctime>
+
+
+void welcomeMsg()
+{
+	std::time_t timestamp;
+	time(&timestamp);
+	std::string devName = "Project developer - Ilay Binyamin";
+
+	std::cout << devName << std::endl;
+	std::cout << std::ctime(&timestamp);
+
+}
+
 
 
 int getCommandNumberFromUser()
 {
+
 	std::string message("\nPlease enter any command(use number): ");
 	std::string numericStr("0123456789");
 	
+
 	std::cout << message << std::endl;
 	std::string input;
 	std::getline(std::cin, input);
@@ -39,6 +55,9 @@ int main(void)
 
 	std::string albumName;
 	std::cout << "Welcome to Gallery!" << std::endl;
+	
+	welcomeMsg();
+	
 	std::cout << "===================" << std::endl;
 	std::cout << "Type " << HELP << " to a list of all supported commands" << std::endl;
 	
