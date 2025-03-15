@@ -4,6 +4,20 @@
 #include "AlbumManager.h"
 #include <ctime>
 
+
+void welcomeMsg()
+{
+	std::time_t timestamp;
+	time(&timestamp);
+	std::string devName = "Project developer - Ilay Binyamin";
+
+	std::cout << devName << std::endl;
+	std::cout << std::ctime(&timestamp);
+
+}
+
+
+
 int getCommandNumberFromUser()
 {
 
@@ -40,16 +54,10 @@ int main(void)
 
 
 	std::string albumName;
-
-	std::time_t timestamp;
-	time(&timestamp);
-	std::string devName = "Project developer - Ilay Binyamin";
-
-
 	std::cout << "Welcome to Gallery!" << std::endl;
-	std::cout << devName << std::endl;
-	std::cout << std::ctime(&timestamp) << std::endl;
-
+	
+	welcomeMsg();
+	
 	std::cout << "===================" << std::endl;
 	std::cout << "Type " << HELP << " to a list of all supported commands" << std::endl;
 	
