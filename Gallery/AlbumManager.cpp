@@ -3,6 +3,7 @@
 #include "Constants.h"
 #include "MyException.h"
 #include "AlbumNotOpenException.h"
+#include "MemoryAccess.h"
 
 
 AlbumManager::AlbumManager(IDataAccess& dataAccess) :
@@ -310,6 +311,13 @@ void AlbumManager::removeUser()
 	}
 
 	m_dataAccess.deleteUser(user);
+	std::list<Album> alAlbums = m_dataAccess.getAlbums();
+	
+	//Deleting user albums
+	for (auto iter = alAlbums.begin(); iter != alAlbums.end(); iter++) {
+		m_dataAccess.deleteAlbum(iter->getName(), userId);
+	}
+
 	std::cout << "User @" << userId << " deleted successfully." << std::endl;
 }
 
@@ -386,7 +394,8 @@ void AlbumManager::help()
 std::string AlbumManager::getInputFromConsole(const std::string& message)
 {
 	std::string input;
-	do {
+	do 
+	{
 		std::cout << message;
 		std::getline(std::cin, input);
 	} while (input.empty());
