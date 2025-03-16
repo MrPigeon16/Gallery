@@ -42,10 +42,12 @@ int main(void)
 	std::cout << "===================" << std::endl;
 	std::cout << "Type " << HELP << " to a list of all supported commands" << std::endl;
 	
-	do {
+	do 
+	{
 		int commandNumber = getCommandNumberFromUser();
 		
-		try	{
+		try	
+		{
 			albumManager.executeCommand(static_cast<CommandType>(commandNumber));
 		} catch (std::exception& e) {	
 			std::cout << e.what() << std::endl;
