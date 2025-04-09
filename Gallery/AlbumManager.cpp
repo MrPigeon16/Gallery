@@ -1,10 +1,34 @@
 ﻿#include "AlbumManager.h"
 #include <iostream>
+#include <Windows.h>
 #include "Constants.h"
 #include "MyException.h"
 #include "AlbumNotOpenException.h"
-#include "MemoryAccess.h"
 
+bool AlbumManager::isProcRunning = false;
+PROCESS_INFORMATION pi;
+
+BOOL WINAPI consoleHandler(DWORD signal) {
+
+	if (signal == CTRL_C_EVENT)
+	{
+		printf("Ctrl-C\n");
+
+		if (AlbumManager::isProcRunning)
+		{
+			DWORD exitCode = 0;
+			GetExitCodeProcess(pi.hProcess, &exitCode);
+			TerminateProcess(pi.hProcess, (UINT)exitCode);
+			return true;
+		}
+		else
+		{
+			return false;
+		}
+	}
+
+	return true;
+}
 
 AlbumManager::AlbumManager(IDataAccess& dataAccess) :
     m_dataAccess(dataAccess), m_nextPictureId(100), m_nextUserId(200)
@@ -192,22 +216,63 @@ void AlbumManager::listPicturesInAlbum()
 
 void AlbumManager::showPicture()
 {
+	std::string procName = "";
+	STARTUPINFOA si;
 	refreshOpenAlbum();
 
 	std::string picName = getInputFromConsole("Enter picture name: ");
-	if ( !m_openAlbum.doesPictureExists(picName) ) {
+	if (!m_openAlbum.doesPictureExists(picName)) {
 		throw MyException("Error: There is no picture with name <" + picName + ">.\n");
 	}
-	
+
 	auto pic = m_openAlbum.getPicture(picName);
-	if ( !fileExistsOnDisk(pic.getPath()) ) {
-		throw MyException("Error: Can't open <" + picName+ "> since it doesnt exist on disk.\n");
+	if (!fileExistsOnDisk(pic.getPath())) {
+		throw MyException("Error: Can't open <" + picName + "> since it doesnt exist on disk.\n");
 	}
+
+	procName = getInputFromConsole("Pick an app to open the picture in:\n\tmspaint.exe\n\tIV_Player.exe\n");
+	if (procName != "IV_Player.exe" && procName != "mspaint.exe") {
+		throw MyException("Error: Not an available app.\n");
+	}
+	else if (procName == "mspaint.exe")
+	{
+		procName = "C:\\Users\\Cyber_User\\AppData\\Local\\Microsoft\\WindowsApps\\mspaint.exe";
+	}
+	else
+	{
+		procName = "C:\\Program Files\\Plugins\\IV_Player.exe";
+	}
+
+	// open picture with WinAPI
+
+	ZeroMemory(&si, sizeof(si));
+	si.cb = sizeof(si);
+	ZeroMemory(&pi, sizeof(pi));
+
+	// check if process created successfully
+	if (!CreateProcessA(NULL, const_cast<char*>((procName + " " + pic.getPath()).c_str()), 0, NULL,
+		NULL, false, NULL, NULL, &si, &pi))
+	{
+		throw MyException("CreateProcess failed (" + std::to_string(GetLastError()) + ").\n");
+	}
+
+	AlbumManager::isProcRunning = true;
+
+	if (!SetConsoleCtrlHandler(consoleHandler, TRUE)) {
+		throw MyException("ERROR: Could not set control handler");
+	}
+
+	WaitForSingleObject(pi.hProcess, INFINITE);
+
+	// Close process and thread handles. 
+	CloseHandle(pi.hProcess);
+	CloseHandle(pi.hThread);
+	AlbumManager::isProcRunning = false;
 
 	// Bad practice!!!
 	// Can lead to privileges escalation
 	// You will replace it on WinApi Lab(bonus)
-	system(pic.getPath().c_str()); 
+	//system(pic.getPath().c_str()); 
 }
 
 void AlbumManager::tagUserInPicture()

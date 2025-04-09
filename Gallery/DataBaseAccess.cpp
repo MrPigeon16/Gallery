@@ -303,7 +303,7 @@ Album DataBaseAccess::openAlbum(const std::string& albumName)
 {
     this->_albums.clear();
     char* errMessage = nullptr;
-    bool SQL_OK = false;
+
     void* data = &this->_albums;
     int result;
     std::string theQuery = "SELECT USER_ID, NAME, CREATION_DATE FROM ALBUMS WHERE NAME = '" + albumName + "';";
@@ -514,7 +514,7 @@ int DataBaseAccess::countAlbumsOwnedOfUser(const User& user)
         std::cerr << "NICE!, You got yourself a SQL ERROR:" << errMessage << std::endl;
     }
 
-    for (const auto& it: this->_albums)
+    for (const auto& couting: this->_albums)
     {
         amount++;
     }
